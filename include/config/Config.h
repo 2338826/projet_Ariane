@@ -1,0 +1,42 @@
+#pragma once
+
+#define SERIAL_BAUD_RATE 115200
+
+#define DHT_PIN 27
+#define DHT_TYPE DHT22
+
+#define DHT_INTERVAL_MS 2000
+
+#define TEMPS_MIN -40
+#define TEMPS_MAX 80
+#define HUMIDITY_MIN 0
+#define HUMIDITY_MAX 100
+
+#define STATUS_LED_PIN 2
+
+#define STATUS_LED_INTERVAL_MS 500
+#define DIAGNOSTIC_INTERVAL_MS 10000
+
+#define SCREEN_WIDTH 128
+#define SCREEN_HEIGHT 64
+#define OLED_ADDRESS 0x3C
+
+#define CRITICALHUMIDITY 80
+#define ALERTEHUMIDITY 65
+
+#define TYPE_HUMIDITY "humidity"
+#define TYPE_TEMPERATURE "temperature"
+
+#define WIFI_RECONNECT_INTERVAL_MS 5000
+#define WIFI_CONFIG_PORTAL_TIMEOUT_MS 180000
+
+#define MQTT_TOPIC "ariane/station01/observations"
+#define MQTT_TOPIC_COMMANDS "ariane/station01/commands"
+#define MQTT_TOPIC_ACKS "ariane/station01/acks"
+#define MQTT_RETRY_INTERVAL_MS 5000
+#define MQTT_MAX_COMMAND_BYTES 192
+
+#define BUZZER_PIN 17
+#define BUZZER_FREQUENCY_HZ 2000
+#define BUZZER_DEFAULT_DURATION_MS 1000
+#define BUZZER_MAX_DURATION_MS 5000
