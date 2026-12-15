@@ -31,10 +31,27 @@ String JsonService::toAckJson(const String &command, bool success, const String 
 }
 String JsonService::toButtonJson(const SensorData data)
 {
+    int buttonNumber = static_cast<int>(data.getValue());
     JsonDocument doc;
-    doc["button"] = static_cast<int>(data.getValue());
+    doc["button"] = buttonNumber;
     doc["event"] = "pressed";
     doc["uptime_ms"] = data.getTimestamp();
+
+    String json;
+    serializeJson(doc, json);
+    return json;
+}
+
+String JsonService::toButtonActivityJson( long count,
+                                         unsigned long windowMs, unsigned long uptimeMs)
+{
+    JsonDocument doc;
+    doc["count"] = count;
+    doc["window_ms"] = windowMs;
+    doc["rate_per_sec"] = windowMs == 0
+                               ? 0.0f
+                               : static_cast<float>(count) * 1000.0f / static_cast<float>(windowMs);
+    doc["uptime_ms"] = uptimeMs;
 
     String json;
     serializeJson(doc, json);
@@ -63,5 +80,28 @@ bool JsonService::parseDisplayValue(const String &json, int &value)
         return false;
 
     value = n;
+    return true;
+}
+
+bool JsonService::parseDisplayMessage(const String &json, String &message)
+{
+    JsonDocument doc;
+    if (deserializeJson(doc, json) || !doc.is<JsonObject>())
+        return false;
+
+    JsonVariantConst value = doc["message"];
+    if (!value.is<const char *>())
+        return false;
+
+    const char *text = value.as<const char *>();
+    if (text == nullptr)
+        return false;
+
+    String candidate(text);
+    candidate.trim();
+    if (candidate.length() == 0 || candidate.length() > MQTT_MAX_DISPLAY_MESSAGE_CHARS)
+        return false;
+
+    message = candidate;
     return true;
 }

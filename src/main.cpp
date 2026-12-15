@@ -174,6 +174,7 @@
 #include "../include/services/MqttService.h"
 #include "../include/outputs/MqttOutput.h"
 #include "../include/services/JsonService.h"
+#include "../include/services/ButtonActivityService.h"
 #include "../include/services/BuzzerService.h"
 #include "../include/services/CommandRouter.h"
 #include "../include/config/secret.h"
@@ -184,8 +185,9 @@ DhtInput dhtInput(
     DHT_TYPE,
     DHT_INTERVAL_MS);
 
-BoutonInput boutonJ1("boutonJ1", BOUTONJ1, 1);
-BoutonInput boutonJ2("boutonJ2", BOUTONJ2, 2);
+// BoutonInput boutonJ1("boutonJ1", BOUTONJ1, 1);
+// BoutonInput boutonJ2("boutonJ2", BOUTONJ2, 2);
+BoutonInput boutonJ3("boutonJ3", BOUTONJ3, 3);
 
 SerialOutput serialOutput;
 
@@ -209,14 +211,20 @@ CommandRouter commandRouter(
 
 MqttOutput mqttOutput(mqttService, systemStateService, MQTT_TOPIC);
 
+BoutonInput *buttonInputs[] = { &boutonJ3};
+ButtonActivityService buttonActivityService(
+    buttonInputs,
+    sizeof(buttonInputs) / sizeof(buttonInputs[0]),
+    mqttService);
+
 Application app(DIAGNOSTIC_INTERVAL_MS, systemStateService);
 void mqttCallback(char *topic, byte *payload, unsigned int length)
 {
-    if (strcmp(topic, MQTT_TOPIC_DISPLAY) == 0)
+    if (strcmp(topic, MQTT_TOPIC_MESSAGES) == 0)
     {
-        if (length == 0 || length > MQTT_MAX_COMMAND_BYTES)
+        if (length == 0 || length > MQTT_MAX_DISPLAY_MESSAGE_CHARS)
         {
-            Serial.println("[DISPLAY] Message vide ou trop long : ignore");
+            Serial.println("[MESSAGE] Message vide ou trop long : ignore");
             return;
         }
 
@@ -225,15 +233,15 @@ void mqttCallback(char *topic, byte *payload, unsigned int length)
         for (unsigned int i = 0; i < length; i++)
             message += static_cast<char>(payload[i]);
 
-        int value;
-        if (JsonService::parseDisplayValue(message, value))
+        String displayMessage;
+        if (JsonService::parseDisplayMessage(message, displayMessage))
         {
-            displayService.setDisplayValue(value);
-            Serial.printf("[DISPLAY] Nouvelle valeur : %d\n", value);
+            displayService.setRemoteMessage(displayMessage);
+            Serial.printf("[MESSAGE] Nouveau message : %s\n", displayMessage.c_str());
         }
         else
         {
-            Serial.printf("[DISPLAY] Message invalide ignore : %s\n", message.c_str());
+            Serial.println("[MESSAGE] JSON ou champ message invalide : ignore");
         }
         return;
     }
@@ -274,8 +282,9 @@ void setup()
     Wire.begin();
 
     app.addInput(&dhtInput);
-    app.addInput(&boutonJ1);
-    app.addInput(&boutonJ2);
+    // app.addInput(&boutonJ1);
+    // app.addInput(&boutonJ2);
+    app.addInput(&boutonJ3);
 
     app.addOutput(&serialOutput);
     app.addOutput(&oledOutput);
@@ -293,9 +302,10 @@ void setup()
 
 void loop()
 {
-    app.update();
-    statusLed.update();
     wifiService.update();
     mqttService.update();
+    app.update();
+    buttonActivityService.update();
+    statusLed.update();
     buzzerService.update();
 }

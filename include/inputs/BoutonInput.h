@@ -1,6 +1,7 @@
 #pragma once
 
 #include <Arduino.h>
+#include <stdint.h>
 #include "../interfaces/IInputSource.h"
 #include "../config/Config.h"
 
@@ -17,9 +18,8 @@ private:
 
     unsigned long lastDebounceTime;
     unsigned long debounceDelay;
-
-    static unsigned long lastEventTime;
-    static bool hasEvent;
+    unsigned long windowStartMs;
+    uint32_t windowPressCount;
 
 public:
     BoutonInput(String name, int pin, int number, unsigned long debounceDelay = DEBOUNCE_DELAY);
@@ -27,6 +27,8 @@ public:
     void begin() override;
     void update();
     bool available() override;
+    bool takeActivityWindow(long &count, unsigned long &windowMs);
+    int getNumber() const;
     SensorData read() override;
     String getName() const override;
 };

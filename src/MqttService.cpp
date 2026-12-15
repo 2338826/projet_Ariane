@@ -67,7 +67,19 @@ bool MqttService::connectAndSubscribe()
         Serial.printf("[MQTT] Echec de connexion, state = %d\n", client.state());
         return false;
     }
+    if (!client.subscribe(commandTopic))
+    {
+        Serial.printf("[MQTT] Echec de l'abonnement a %s, nouvelle tentative plus tard\n", commandTopic);
+        client.disconnect(); // connexion pas considérée comme rétablie
+        return false;
+    }
 
+    if (!client.subscribe(MQTT_TOPIC_MESSAGES))
+    {
+        Serial.printf("[MQTT] Echec de l'abonnement a %s, nouvelle tentative plus tard\n", MQTT_TOPIC_MESSAGES);
+        client.disconnect(); // connexion pas considérée comme rétablie
+        return false;
+    }
     if (!client.subscribe(MQTT_TOPIC_DISPLAY))
     {
         Serial.printf("[MQTT] Echec de l'abonnement a %s, nouvelle tentative plus tard\n", MQTT_TOPIC_DISPLAY);

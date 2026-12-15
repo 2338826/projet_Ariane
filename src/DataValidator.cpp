@@ -16,7 +16,7 @@ bool DataValidator::isValid(const SensorData &data)
     if (data.getType() == TYPE_BOUTON)
     {
         int b = (int)data.getValue();
-        return b == 1 || b == 2;
+        return b == 1 || b == 2 || b == 3;
     }
 
     return false;
