@@ -10,6 +10,8 @@ class DisplayService
 private:
     Adafruit_SSD1306 &display;
     bool ready;
+    int displayValue = -1; // -1 = aucune valeur reçue
+    void drawDisplayValue();
 
 public:
     DisplayService(Adafruit_SSD1306 &display);
@@ -18,4 +20,5 @@ public:
     bool isready();
     void showMessage(const String &line1, const String &line2);
     void showObservation(const SensorData &data);
+    void setDisplayValue(int value);
 };

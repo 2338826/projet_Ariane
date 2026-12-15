@@ -13,6 +13,11 @@ bool DataValidator::isValid(const SensorData &data)
     {
         return isHumidityValid(data.getValue());
     }
+    if (data.getType() == TYPE_BOUTON)
+    {
+        int b = (int)data.getValue();
+        return b == 1 || b == 2;
+    }
 
     return false;
 }

@@ -11,4 +11,6 @@ public:
         const String &command,
         bool success,
         const String &message);
+    static String toButtonJson(const SensorData data);
+    static bool parseDisplayValue(const String &json, int &value);
 };

@@ -164,6 +164,7 @@
 #include "../include/config/Config.h"
 #include "../include/core/Application.h"
 #include "../include/inputs/DhtInput.h"
+#include "../include/inputs/BoutonInput.h"
 #include "../include/outputs/SerialOutput.h"
 #include "../include/tasks/StatusLedTask.h"
 #include "../include/outputs/OledOutput.h"
@@ -182,6 +183,9 @@ DhtInput dhtInput(
     DHT_PIN,
     DHT_TYPE,
     DHT_INTERVAL_MS);
+
+BoutonInput boutonJ1("boutonJ1", BOUTONJ1, 1);
+BoutonInput boutonJ2("boutonJ2", BOUTONJ2, 2);
 
 SerialOutput serialOutput;
 
@@ -208,6 +212,31 @@ MqttOutput mqttOutput(mqttService, systemStateService, MQTT_TOPIC);
 Application app(DIAGNOSTIC_INTERVAL_MS, systemStateService);
 void mqttCallback(char *topic, byte *payload, unsigned int length)
 {
+    if (strcmp(topic, MQTT_TOPIC_DISPLAY) == 0)
+    {
+        if (length == 0 || length > MQTT_MAX_COMMAND_BYTES)
+        {
+            Serial.println("[DISPLAY] Message vide ou trop long : ignore");
+            return;
+        }
+
+        String message;
+        message.reserve(length);
+        for (unsigned int i = 0; i < length; i++)
+            message += static_cast<char>(payload[i]);
+
+        int value;
+        if (JsonService::parseDisplayValue(message, value))
+        {
+            displayService.setDisplayValue(value);
+            Serial.printf("[DISPLAY] Nouvelle valeur : %d\n", value);
+        }
+        else
+        {
+            Serial.printf("[DISPLAY] Message invalide ignore : %s\n", message.c_str());
+        }
+        return;
+    }
     if (strcmp(topic, MQTT_TOPIC_COMMANDS) != 0)
     {
         Serial.printf("[MQTT] Topic inattendu ignore : %s\n", topic);
@@ -245,6 +274,8 @@ void setup()
     Wire.begin();
 
     app.addInput(&dhtInput);
+    app.addInput(&boutonJ1);
+    app.addInput(&boutonJ2);
 
     app.addOutput(&serialOutput);
     app.addOutput(&oledOutput);
