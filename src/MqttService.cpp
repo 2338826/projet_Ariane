@@ -68,14 +68,14 @@ bool MqttService::connectAndSubscribe()
         return false;
     }
 
-    if (!client.subscribe(commandTopic))
+    if (!client.subscribe(MQTT_TOPIC_DISPLAY))
     {
-        Serial.printf("[MQTT] Echec de l'abonnement a %s, nouvelle tentative plus tard\n", commandTopic);
+        Serial.printf("[MQTT] Echec de l'abonnement a %s, nouvelle tentative plus tard\n", MQTT_TOPIC_DISPLAY);
         client.disconnect(); // connexion pas considérée comme rétablie
         return false;
     }
 
-    Serial.printf("[MQTT] Abonne a %s\n", commandTopic);
+    Serial.printf("[MQTT] Abonne a %s\n", MQTT_TOPIC_DISPLAY);
     client.subscribe("ariane/station01/test");
     return true;
 }
