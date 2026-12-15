@@ -13,7 +13,8 @@ bool MqttOutput::send(const SensorData &data)
 {
     if (data.getType() == TYPE_BOUTON)
     {
-        return mqttService.publish(MQTT_TOPIC_BUTTONS, JsonService::toButtonJson(data));
+      
+        return true;
     }
 
     if (!mqttService.isConnected())

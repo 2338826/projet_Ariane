@@ -35,6 +35,7 @@
 #define MQTT_TOPIC_ACKS "ariane/station01/acks"
 #define MQTT_TOPIC_BUTTONS "ariane/station01/buttons"
 #define MQTT_TOPIC_DISPLAY "ariane/station01/display"
+#define MQTT_TOPIC_MESSAGES "ariane/station01/messages"
 #define MQTT_RETRY_INTERVAL_MS 5000
 #define MQTT_MAX_COMMAND_BYTES 192
 
@@ -45,10 +46,15 @@
 
 #define BOUTONJ1 35
 #define BOUTONJ2 36
+#define BOUTONJ3 39
+
+#define MESURE_BOUTON_INTERVAL_MS 5000UL
 #define SERIAL_BAUD_RATE 115200
 #define DEBOUNCE_DELAY 50
-#define BOUTON_MIN_INTERVAL_MS 250
 #define TYPE_BOUTON "bouton"
+
+
+#define MQTT_MAX_DISPLAY_MESSAGE_CHARS 72
 
 #define DISPLAY_VALUE_MIN 0
 #define DISPLAY_VALUE_MAX 100
