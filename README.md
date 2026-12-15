@@ -56,3 +56,6 @@ Après compilation et transfert, vérifier au moniteur série puis avec Node-RED
 5. un JSON invalide ou un champ `message` vide laisse l’écran inchangé.
 
 La publication MQTT est tentée à la fin de chaque fenêtre; les rapports ne sont pas mis en file si le broker est déconnecté. La configuration des nœuds Node-RED, l’écriture InfluxDB, les panneaux et formulaires Grafana ainsi que les captures de démonstration doivent être vérifiés dans les services réels du projet.
+
+# ce qui ne fonctionne pas 
+le message retour de grafana ne fonctionne pas 
